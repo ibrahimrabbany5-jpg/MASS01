@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>গ্রীন সাইন মেস অ্যাপ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tiro+Bangla&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --primary: #0f5132;
+      --primary-light: #e6f3ec;
+      --accent: #198754;
+      --danger: #b02a37;
+      --danger-bg: #f8d7da;
+      --warn: #856404;
+      --warn-bg: #fff3cd;
+      --text: #1c2420;
+      --muted: #5c6b64;
+      --border: #dce5e0;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Tiro Bangla', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding-bottom: 36px;
+    }
+
+    .app-wrap {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, #0b3d26, #146c43);
+      color: #fff;
+      padding: 16px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .topbar h1 { margin: 0; font-size: 1.25rem; }
+    .topbar .meta { font-size: 0.85rem; opacity: 0.92; }
+
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--border); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.84rem; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+    }
+
+    .card-title {
+      margin: 0 0 10px 0;
+      font-size: 1.05rem;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--primary-light);
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .stat-label { font-size: 0.82rem; color: var(--muted); }
+    .stat-val { font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+
+    .alert {
+      padding: 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+    }
+
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #f1aeb5; }
+    .alert-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #ffe69c; }
+    .alert-ok { background: var(--primary-light); color: var(--primary); border: 1px solid #badbcc; }
+
+    .meal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: #fafcfb;
+    }
+
+    .badge-on {
+      background: #d1e7dd;
+      color: #0f5132;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-off {
+      background: #e9ecef;
+      color: #495057;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      margin-bottom: 10px;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 8px 5px;
+      text-align: left;
+    }
+
+    th { background: var(--primary-light); color: var(--primary); }
+    .hidden { display: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1c2420;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      z-index: 999;
+      max-width: 92%;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="topbar">
+      <div>
+        <h1>গ্রীন সাইন মেস অ্যাপ</h1>
+        <div class="meta" id="clockInfo">লগইন করুন</div>
+      </div>
+      <button class="btn btn-outline btn-sm hidden" id="refreshBtn" onclick="loadData()">রিফ্রেশ</button>
+    </div>
+
+    <!-- লগইন কার্ড (লগইনের আগে শুধু এটি ও শিরোনাম দেখা যাবে) -->
+    <div class="card" id="loginCard">
+      <h2 class="card-title">সদস্য লগইন</h2>
+      <div class="grid-2">
+        <div>
+          <label>Member ID</label>
+          <input type="text" id="loginId" placeholder="যেমন: M01" />
+        </div>
+        <div>
+          <label>PIN</label>
+          <input type="password" id="loginPin" placeholder="যেমন: 1111" />
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" id="loginBtn" onclick="verifyAndLogin()">লগইন করুন</button>
+    </div>
+
+    <!-- লগইনের পর দৃশ্যমান মূল অ্যাপ অংশ -->
+    <div id="authenticatedApp" class="hidden">
+      <div id="cutoffBanner" class="alert alert-warn">কাট-অফ স্ট্যাটাস যাচাই হচ্ছে...</div>
+      <div id="balanceAlert" class="alert hidden"></div>
+
+      <!-- ম্যানেজার এপ্রুভ করার পর আজকের মিল ও বাজারের হিসাব -->
+      <div class="card">
+        <h2 class="card-title">আজকের মিল ও মিল-ভিত্তিক বাজার (ম্যানেজার এপ্রুভাল সাপেক্ষে)</h2>
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-label">আজকের অনুমোদিত মোট মিল</div>
+            <div class="stat-val" id="approvedMealsBox">ম্যানেজার এপ্রুভ করেননি</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">আজকের মিল হিসেবে বাজার</div>
+            <div class="stat-val" id="approvedBazarBox">ম্যানেজার এপ্রুভ করেননি</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ইউজার প্রোফাইল: টাকা ও চাল দুটোই -->
+      <div class="card" id="userCard">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <div>
+            <strong id="userName"></strong> (<span id="userRole"></span>)
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="logout()">লগআউট</button>
+        </div>
+        <div class="grid-2">
+          <div class="stat-box">
+            <div class="stat-label">আমার টাকা ব্যালেন্স</div>
+            <div class="stat-val" id="myCashBalance">0 ৳</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">আমার চাল ব্যালেন্স</div>
+            <div class="stat-val" id="myRiceBalance">0.00 কেজি</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- মিল চালু/বন্ধ -->
+      <div class="card" id="mealCard">
+        <h2 class="card-title">মিল চালু / বন্ধ (সকাল ১০৳ · দুপুর ২০৳ · রাত ১০৳)</h2>
+        <div id="managerTargetBox" class="hidden">
+          <label>ম্যানেজার: কোন সদস্যের মিল নিয়ন্ত্রণ করবেন?</label>
+          <select id="targetMemberSelect" onchange="renderMealControls()"></select>
+        </div>
+        <div id="mealControls"></div>
+      </div>
+
+      <!-- ম্যানেজার: আজকের মিল ও বাজার হার এপ্রুভ -->
+      <div class="card hidden" id="approveTodayCard">
+        <h2 class="card-title">ম্যানেজার: আজকের মিল ও বাজার হার এপ্রুভ করুন</h2>
+        <input type="number" step="0.5" id="bazarPerMealInput" placeholder="প্রতি মিলে আনুমানিক বাজার খরচ (টাকা, যেমন: 35)" />
+        <button class="btn btn-primary" style="width:100%" onclick="approveTodayMeals()">আজকের মিল ও বাজার এপ্রুভ করুন</button>
+      </div>
+
+      <!-- টাকা ও চাল জমা (৫টি খাত) -->
+      <div class="card" id="depositCard">
+        <h2 class="card-title">টাকা ও চাল জমা দিন (৫টি খাত)</h2>
+        <select id="depCategory">
+          <option value="মিল বাবদ">মিল বাবদ</option>
+          <option value="খালা ও লাকড়ি বাবদ">খালা ও লাকড়ি বাবদ</option>
+          <option value="বিদ্যুৎ বিল বাবদ">বিদ্যুৎ বিল বাবদ</option>
+          <option value="ইন্টারনেট বাবদ">ইন্টারনেট বাবদ</option>
+          <option value="উন্নয়ন">উন্নয়ন</option>
+        </select>
+        <div class="grid-2">
+          <input type="number" id="depAmount" placeholder="টাকার পরিমাণ (৳)" />
+          <input type="number" step="0.1" id="depRiceKg" placeholder="চাল (কেজি)" />
+        </div>
+        <select id="depMethod">
+          <option value="Cash">Cash / চাল জমা</option>
+          <option value="bKash">bKash</option>
+          <option value="Nagad">Nagad</option>
+          <option value="Bank">Bank</option>
+        </select>
+        <input type="text" id="depNote" placeholder="নোট (ঐচ্ছিক)" />
+        <button class="btn btn-primary" style="width:100%" onclick="submitDeposit()">জমা সাবমিট করুন</button>
+      </div>
+
+      <!-- ম্যানেজার: পেন্ডিং জমা অনুমোদন -->
+      <div class="card hidden" id="pendingDepositCard">
+        <h2 class="card-title">ম্যানেজার: পেন্ডিং জমা অনুমোদন</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>মেম্বার</th>
+                <th>খাত</th>
+                <th>টাকা / চাল</th>
+                <th>অ্যাকশন</th>
+              </tr>
+            </thead>
+            <tbody id="pendingDepositsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ম্যানেজার: খরচ এন্ট্রি (৫টি খাত) -->
+      <div class="card hidden" id="expenseCard">
+        <h2 class="card-title">ম্যানেজার: খরচ এন্ট্রি (৫টি খাত)</h2>
+        <select id="expCategory">
+          <option value="মিল বাবদ">মিল বাবদ</option>
+          <option value="খালা ও লাকড়ি বাবদ">খালা ও লাকড়ি বাবদ</option>
+          <option value="বিদ্যুৎ বিল বাবদ">বিদ্যুৎ বিল বাবদ</option>
+          <option value="ইন্টারনেট বাবদ">ইন্টারনেট বাবদ</option>
+          <option value="উন্নয়ন">উন্নয়ন</option>
+        </select>
+        <input type="text" id="expTitle" placeholder="খরচের বিবরণ" />
+        <div class="grid-2">
+          <input type="number" id="expAmount" placeholder="খরচের টাকা (৳)" />
+          <input type="number" step="0.1" id="expRiceKg" placeholder="চাল ব্যবহার (কেজি)" />
+        </div>
+        <button class="btn btn-primary" style="width:100%" onclick="submitExpense()">খরচ যুক্ত করুন</button>
+      </div>
+
+      <!-- ৫টি খাতের জমা, খরচ ও অবশিষ্ট হিসাব -->
+      <div class="card">
+        <h2 class="card-title">৫টি খাতের মাসিক জমা, খরচ ও অবশিষ্ট হিসাব</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>খাত</th>
+                <th>জমা</th>
+                <th>খরচ</th>
+                <th>অবশিষ্ট</th>
+              </tr>
+            </thead>
+            <tbody id="categoryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- সবার লাইভ হিসাব (টাকা ও চাল দুটোই) -->
+      <div class="card">
+        <h2 class="card-title">সকল সদস্যের লাইভ হিসাব (টাকা ও চাল)</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>নাম</th>
+                <th>মিল</th>
+                <th>টাকা ব্যালেন্স</th>
+                <th>চাল (কেজি)</th>
+                <th>মিল অনুমতি</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbzpYyxcX_mTd2QVT8cs7r9q1SEUJhTplutPPuklk1iOY8hxvm_GtqDbDJ7zKUQUnyLZ/exec";
+
+    let appState = null;
+    let sessionUser = JSON.parse(localStorage.getItem("messUser") || "null");
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3400);
+    }
+
+    async function verifyAndLogin() {
+      const id = document.getElementById("loginId").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+      if (!id || !pin) {
+        showToast("Member ID এবং PIN দিন");
+        return;
+      }
+      const btn = document.getElementById("loginBtn");
+      btn.disabled = true;
+      btn.textContent = "যাচাই হচ্ছে...";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "login", actorId: id, pin })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          sessionUser = { id, pin, role: data.user?.role || "Member", name: data.user?.name || id };
+          localStorage.setItem("messUser", JSON.stringify(sessionUser));
+          await loadData();
+          showToast(data.message || "লগইন সফল হয়েছে");
+        } else {
+          showToast(data.message || "ভুল Member ID বা PIN!");
+        }
+      } catch (e) {
+        showToast("সার্ভারে সংযোগ করা যায়নি");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "লগইন করুন";
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem("messUser");
+      sessionUser = null;
+      appState = null;
+      renderAll();
+    }
+
+    async function loadData() {
+      if (!sessionUser) {
+        renderAll();
+        return;
+      }
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        if (data.ok) {
+          appState = data;
+          renderAll();
+        } else {
+          showToast(data.message || "ডেটা লোড করা যায়নি");
+        }
+      } catch (err) {
+        showToast("ডেটা লোড করতে সমস্যা হয়েছে");
+      }
+    }
+
+    function getCurrentRole() {
+      if (!sessionUser) return null;
+      return sessionUser.role === "Manager" || sessionUser.id === "M01" ? "Manager" : "Member";
+    }
+
+    function renderAll() {
+      const loginCard = document.getElementById("loginCard");
+      const authApp = document.getElementById("authenticatedApp");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const clockInfo = document.getElementById("clockInfo");
+
+      if (!sessionUser) {
+        loginCard.classList.remove("hidden");
+        authApp.classList.add("hidden");
+        refreshBtn.classList.add("hidden");
+        clockInfo.textContent = "লগইন করুন";
+        return;
+      }
+
+      loginCard.classList.add("hidden");
+      authApp.classList.remove("hidden");
+      refreshBtn.classList.remove("hidden");
+
+      if (!appState) return;
+
+      clockInfo.textContent = `সময়: ${appState.serverTime}`;
+
+      const win = appState.mealWindow || {
+        isOpen: appState.isBefore7AM,
+        baseDate: appState.today,
+        nextDate: appState.tomorrow
+      };
+
+      const cutoffBanner = document.getElementById("cutoffBanner");
+      if (win.isOpen) {
+        cutoffBanner.className = "alert alert-ok";
+        cutoffBanner.textContent = `মিল নিয়ন্ত্রণ খোলা (রাত ৮টা – সকাল ৭টা): আপনি ${win.baseDate} দুপুর, রাত ও ${win.nextDate} সকালের মিল চালু/বন্ধ করতে পারবেন।`;
+      } else {
+        cutoffBanner.className = "alert alert-warn";
+        cutoffBanner.textContent = "মেম্বারদের মিল নিয়ন্ত্রণ বন্ধ (সকাল ৭টা – রাত ৮টা): এখন শুধু ম্যানেজার মিল চালু/বন্ধ করতে পারবেন।";
+      }
+
+      const tApp = appState.todayApproval || {};
+      document.getElementById("approvedMealsBox").textContent =
+        typeof tApp.todayMeals === "number" ? `${tApp.todayMeals} টি মিল` : (tApp.todayMeals || "ম্যানেজার এপ্রুভ করেননি");
+      document.getElementById("approvedBazarBox").textContent =
+        typeof tApp.todayBazar === "number" ? `${tApp.todayBazar} ৳` : (tApp.todayBazar || "ম্যানেজার এপ্রুভ করেননি");
+
+      const catBody = document.getElementById("categoryBody");
+      catBody.innerHTML = (appState.categories || []).map(c => `
+        <tr>
+          <td><strong>${c.category}</strong></td>
+          <td>${c.deposited} ৳</td>
+          <td>${c.expensed} ৳</td>
+          <td><strong>${c.remaining} ৳</strong></td>
+        </tr>
+      `).join("");
+
+      const tbody = document.getElementById("ledgerBody");
+      tbody.innerHTML = appState.summary.map(m => `
+        <tr>
+          <td><strong>${m.name}</strong> (${m.memberId})</td>
+          <td>${m.totalMeals}</td>
+          <td><strong>${m.cashBalance} ৳</strong></td>
+          <td><strong>${Number(m.riceBalanceKg).toFixed(2)} কেজি</strong></td>
+          <td>${m.canTurnOnMeal === "NO" ? '<span class="badge-off">ব্লক</span>' : '<span class="badge-on">অনুমোদিত</span>'}</td>
+        </tr>
+      `).join("");
+
+      const me = appState.summary.find(m => String(m.memberId).trim() === String(sessionUser.id).trim());
+      const role = getCurrentRole();
+
+      if (role === "Manager") {
+        document.getElementById("approveTodayCard").classList.remove("hidden");
+        document.getElementById("expenseCard").classList.remove("hidden");
+        document.getElementById("pendingDepositCard").classList.remove("hidden");
+        document.getElementById("managerTargetBox").classList.remove("hidden");
+        const sel = document.getElementById("targetMemberSelect");
+        const prevVal = sel.value || sessionUser.id;
+        sel.innerHTML = appState.summary.map(m => `<option value="${m.memberId}">${m.name} (${m.memberId})</option>`).join("");
+        sel.value = prevVal;
+        renderPendingDeposits();
+      } else {
+        document.getElementById("approveTodayCard").classList.add("hidden");
+        document.getElementById("expenseCard").classList.add("hidden");
+        document.getElementById("pendingDepositCard").classList.add("hidden");
+        document.getElementById("managerTargetBox").classList.add("hidden");
+      }
+
+      const balAlert = document.getElementById("balanceAlert");
+      if (me) {
+        document.getElementById("userName").textContent = me.name;
+        document.getElementById("userRole").textContent = role === "Manager" ? "ম্যানেজার" : "সদস্য";
+        document.getElementById("myCashBalance").textContent = `${me.cashBalance} ৳`;
+        document.getElementById("myRiceBalance").textContent = `${Number(me.riceBalanceKg).toFixed(2)} কেজি`;
+
+        if (me.canTurnOnMeal === "NO") {
+          balAlert.className = "alert alert-danger";
+          balAlert.textContent = me.alertStatus || "সতর্কতা: টাকা বা চাল ১ দিনের ন্যূনতম সীমার কম। মিল চালু করা যাবে না।";
+          balAlert.classList.remove("hidden");
+        } else {
+          balAlert.classList.add("hidden");
+        }
+      }
+
+      renderMealControls();
+    }
+
+    function renderPendingDeposits() {
+      const pendingRows = (appState.recentDeposits || [])
+        .slice(1)
+        .filter(r => String(r[7]) === "Pending");
+
+      const body = document.getElementById("pendingDepositsBody");
+      if (!pendingRows.length) {
+        body.innerHTML = `<tr><td colspan="5">কোনো পেন্ডিং জমা নেই।</td></tr>`;
+        return;
+      }
+
+      body.innerHTML = pendingRows.map(r => `
+        <tr>
+          <td>${r[0]}</td>
+          <td>${r[2]}</td>
+          <td>${r[3]}</td>
+          <td>${r[4]} ৳ / ${r[5]} কেজি</td>
+          <td><button class="btn btn-primary btn-sm" onclick="approveDeposit('${r[0]}')">Approve</button></td>
+        </tr>
+      `).join("");
+    }
+
+    function approveDeposit(depositId) {
+      postAction({ action: "approveDeposit", depositId });
+    }
+
+    function approveTodayMeals() {
+      const bazarPerMeal = Number(document.getElementById("bazarPerMealInput").value) || 0;
+      postAction({ action: "approveTodayMeals", bazarPerMeal });
+    }
+
+    function getMealValue(memberId, dateStr, session) {
+      const found = (appState.meals || []).find(r => r.memberId === memberId && r.date === dateStr);
+      return found ? Number(found[session]) || 0 : 0;
+    }
+
+    function renderMealControls() {
+      if (!appState || !sessionUser) return;
+      const role = getCurrentRole();
+      const targetId = role === "Manager"
+        ? (document.getElementById("targetMemberSelect").value || sessionUser.id)
+        : sessionUser.id;
+
+      const me = appState.summary.find(m => m.memberId === targetId);
+      const lowBalanceBlock = me && me.canTurnOnMeal === "NO" && role !== "Manager";
+
+      const win = appState.mealWindow || {
+        isOpen: appState.isBefore7AM,
+        baseDate: appState.today,
+        nextDate: appState.tomorrow
+      };
+
+      const items = [
+        { date: win.baseDate, session: "lunch", label: `${win.baseDate} দুপুর`, rate: appState.rates.lunch, memberAllowed: true },
+        { date: win.baseDate, session: "dinner", label: `${win.baseDate} রাত`, rate: appState.rates.dinner, memberAllowed: true },
+        { date: win.nextDate, session: "breakfast", label: `${win.nextDate} সকাল`, rate: appState.rates.breakfast, memberAllowed: true },
+        { date: appState.today, session: "breakfast", label: `${appState.today} সকাল (ম্যানেজার/অন্য স্লট)`, rate: appState.rates.breakfast, memberAllowed: false }
+      ];
+
+      document.getElementById("mealControls").innerHTML = items.map(it => {
+        const val = getMealValue(targetId, it.date, it.session);
+        const nextVal = val === 1 ? 0 : 1;
+        const timeAllowed = role === "Manager" || (win.isOpen && it.memberAllowed);
+        const balanceAllowed = !(nextVal === 1 && lowBalanceBlock);
+        const canClick = timeAllowed && balanceAllowed;
+
+        return `
+          <div class="meal-row">
+            <div>
+              <div><strong>${it.label}</strong> (${it.rate} ৳)</div>
+              <span class="${val === 1 ? "badge-on" : "badge-off"}">${val === 1 ? "চালু (ON)" : "বন্ধ (OFF)"}</span>
+            </div>
+            <button class="btn ${val === 1 ? "btn-danger" : "btn-primary"} btn-sm"
+              ${canClick ? "" : "disabled"}
+              onclick="toggleMeal('${targetId}', '${it.date}', '${it.session}', ${nextVal})">
+              ${val === 1 ? "বন্ধ করুন" : "চালু করুন"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function postAction(payload) {
+      if (!sessionUser) {
+        showToast("আগে লগইন করুন");
+        return;
+      }
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({
+            ...payload,
+            actorId: sessionUser.id,
+            pin: sessionUser.pin
+          })
+        });
+        const data = await res.json();
+        showToast(data.message || (data.ok ? "সফল হয়েছে" : "ব্যর্থ হয়েছে"));
+        if (!data.ok && data.message && data.message.includes("ভুল Member ID বা PIN")) {
+          logout();
+          return;
+        }
+        if (data.ok) await loadData();
+      } catch (e) {
+        showToast("সার্ভারে পাঠাতে সমস্যা হয়েছে");
+      }
+    }
+
+    function toggleMeal(targetMemberId, date, session, value) {
+      postAction({ action: "updateMeal", targetMemberId, date, session, value });
+    }
+
+    function submitDeposit() {
+      const category = document.getElementById("depCategory").value;
+      const amount = Number(document.getElementById("depAmount").value) || 0;
+      const riceKg = Number(document.getElementById("depRiceKg").value) || 0;
+      const method = document.getElementById("depMethod").value;
+      const note = document.getElementById("depNote").value;
+
+      if (amount <= 0 && riceKg <= 0) {
+        showToast("টাকার পরিমাণ অথবা চাল (কেজি) দিন");
+        return;
+      }
+
+      document.getElementById("depAmount").value = "";
+      document.getElementById("depRiceKg").value = "";
+      document.getElementById("depNote").value = "";
+      postAction({ action: "addDeposit", category, amount, riceKg, method, note });
+    }
+
+    function submitExpense() {
+      const category = document.getElementById("expCategory").value;
+      const title = document.getElementById("expTitle").value.trim();
+      const amount = Number(document.getElementById("expAmount").value) || 0;
+      const riceKg = Number(document.getElementById("expRiceKg").value) || 0;
+
+      if (!title || (amount <= 0 && riceKg <= 0)) {
+        showToast("খরচের বিবরণ ও টাকা অথবা চাল দিন");
+        return;
+      }
+
+      document.getElementById("expTitle").value = "";
+      document.getElementById("expAmount").value = "";
+      document.getElementById("expRiceKg").value = "";
+      postAction({ action: "addExpense", category, title, amount, riceKg });
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
